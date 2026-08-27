@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>// SNAKE ..? \\</title>
+<style>
+  :root {
+    --bg-base: #0a0810;
+    --font-family: 'Courier New', Courier, monospace;
+    --neon-glow: #00ffff;
+    --neon-pink: #ff007f;
+    --boss-red: #ff1e27;
+  }
+
+  body {
+    background-color: var(--bg-base);
+    color: #fff;
+    font-family: var(--font-family);
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    overflow: hidden;
+    transition: background-color 0.5s, filter 0.2s;
+  }
+
+  #game-wrapper {
+    position: relative;
+    text-align: center;
+    transition: transform 0.2s;
+  }
+
+  header {
+    margin-bottom: 10px;
+  }
+
+  .hud {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 400px;
+    font-size: 18px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    margin: 5px auto;
+    transition: all 0.3s;
+  }
+
+  .glitch-text-1 {
+    color: #ff0055;
+    text-shadow: 2px 2px #00ffff;
+    letter-spacing: 5px;
+  }
+
+  #canvas-holder {
+    position: relative;
+    margin: 0 auto;
+    transition: width 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), 
+                height 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    width: 400px;
+    height: 400px;
+  }
+
+  #gameCanvas {
+    background-color: #060508;
+    border: 4px solid #25212d;
+    box-shadow: 0px 0px 15px rgba(0,0,0,0.8);
+    display: block;
+    width: 100%;
+    height: 100%;
+    transition: border 0.5s, box-shadow 0.5s, filter 0.3s;
+  }
+
+  .controls {
+    margin-top: 15px;
+    width: 100%;
+    max-width: 400px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .instructions {
+    font-size: 12px;
+    color: #695e7c;
+    text-align: left;
+  }
+
+  button {
+    background: #1c1824;
+    color: #fff;
+    border: 1px solid #423854;
+    padding: 12px 20px;
+    cursor: pointer;
+    font-family: var(--font-family);
+    font-size: 13px;
+    text-transform: uppercase;
+    font-weight: bold;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+    position: relative;
+    z-index: 40;
+  }
+
+  button:hover { 
+    background: #2d263b; 
+    border-color: var(--neon-glow);
+    box-shadow: 0 0 10px rgba(0, 255, 255, 0.3);
+    color: var(--neon-glow);
+  }
+
+  .ui-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(10, 8, 14, 0.96);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 25;
+    box-sizing: border-box;
+    padding: 20px;
+    border: 4px solid #2d263b;
+    box-shadow: inset 0 0 30px rgba(0,0,0,0.8);
+  }
+
+  .menu-title {
+    font-size: 38px;
+    font-weight: bold;
+    color: var(--neon-glow);
+    text-shadow: 0 0 8px rgba(0,255,255,0.6), 0 0 15px rgba(0,255,255,0.3);
+    margin-bottom: 2px;
+    letter-spacing: 3px;
+  }
+
+  .menu-subtitle {
+    font-size: 14px;
+    font-weight: bold;
+    color: #695e7c;
+    margin-bottom: 35px;
+    letter-spacing: 2px;
+  }
+
+  .menu-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    width: 220px;
+    position: relative;
+    z-index: 30;
+  }
+
+  #overlay-screen {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 20px;
+    font-weight: bold;
+    display: none;
+    pointer-events: auto;
+    text-align: center;
+    width: 92%;
+    z-index: 35;
+    background: rgba(6, 4, 10, 0.98);
+    border: 2px solid var(--neon-pink);
+    padding: 22px;
+    border-radius: 4px;
+    box-shadow: 0 0 25px rgba(255, 0, 127, 0.5);
+  }
+
+  .heavy-shake { animation: shakeVibrations 0.12s infinite; }
+  .light-shake { animation: shakeVibrations 0.35s infinite; }
+
+  @keyframes shakeVibrations {
+    0% { transform: translate(2px, 1px) rotate(0deg); }
+    25% { transform: translate(-2px, -2px) rotate(-1deg); }
+    50% { transform: translate(-3px, 1px) rotate(1deg); }
+    75% { transform: translate(1px, -1px) rotate(-2deg); }
+    100% { transform: translate(-1px, 2px) rotate(0deg); }
+  }
+</style>
+</head>
+<body>
+
+<div id="game-wrapper">
+<header>
+  <div id="protocol-title" style="font-size: 21px; font-weight: bold; letter-spacing: 2px;">CLASSIC SNAKE</div>
+</header>
+
+<div class="hud" id="hud-bar">
+  <div>SCORE// <span id="score-val">000000</span></div>
+  <div>HI// <span id="hi-val">000000</span></div>
+</div>
+
+<div id="canvas-holder">
+  <canvas id="gameCanvas" width="400" height="400"></canvas>
+  <!-- UI Main Menu Screen -->
+  <div id="menu-ui" class="ui-overlay">
+    <div class="menu-title">Snake Neo</div>
+    <div class="menu-subtitle">Classic Snake!</div>
+    <div class="menu-buttons">
+      <button id="start-game-btn">Start Run</button>
+      <button id="reset-progress-btn">Reset Hi-Score</button>
+    </div>
+    <div id="menu-footer-hint" style="font-size:10px; color:#423854; margin-top:45px;">the cheat code ISNT 23343 // codes: "12232" / "8909"</div>
+  </div>
+  <div id="overlay-screen"></div>
+</div>
+<div class="controls">
+  <div class="instructions" id="prompt-text">WRAP ACTIVE // INITIALIZING SYSTEM PROTOCOLS</div>
+</div>
+</div>
+
+<script>
+  // Declare all your variables and functions
+  let canvas = document.getElementById("gameCanvas");
+  let ctx = canvas.getContext("2d");
+  const startBtn = document.getElementById("start-game-btn");
+  const resetProgressBtn = document.getElementById("reset-progress-btn");
+  const overlayScreen = document.getElementById("overlay-screen");
+  const menuUi = document.getElementById("menu-ui");
+  const promptText = document.getElementById("prompt-text");
+  const scoreVal = document.getElementById("score-val");
+  const hiVal = document.getElementById("hi-val");
+  const protocolTitle = document.getElementById("protocol-title");
+
+  // Game variables
+  let snake = [];
+  let foodList = [];
+  let hazardList = [];
+  let fakeApples = [];
+  let powerUps = [];
+  let dx = 1;
+  let dy = 0;
+  let score = 0;
+  let highScore = localStorage.getItem("corrupt_snake_hi") ? parseInt(localStorage.getItem("corrupt_snake_hi")) : 0;
+  let isPlaying = false;
+  let gameOver = false;
+  let runWon = false;
+  let isInfiniteMode = false;
+  let gameInterval = null;
+  let baseTickSpeed = 130;
+  let velocityMultiplier = 1.0;
+  let directionLock = false;
+
+  let currentStage = 0;
+  let controlInversionActive = false;
+  let matrixTextPool = [];
+  let particles = [];
+  let teleportGlitchTimer = 0;
+  let teleportGlitchAxis = { type: 'none', val: 0 };
+  let selfOverlapActive = false;
+
+  // Initialize score display
+  updateScoreDisplay();
+
+  // Attach event listener after DOM is loaded
+  window.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("start-game-btn").addEventListener("click", startNewGame);
+    document.getElementById("reset-progress-btn").addEventListener("click", () => {
+      localStorage.removeItem("corrupt_snake_hi");
+      highScore = 0;
+      updateScoreDisplay();
+    });
+  });
+
+  function startNewGame() {
+    // Clear any existing game loop
+    if (gameInterval) clearTimeout(gameInterval);
+    // Reset game variables
+    overlayScreen.style.display = "none";
+    overlayScreen.innerHTML = "";
+    overlayScreen.className = "";
+    menuUi.style.display = "none";
+    isPlaying = true;
+    initGameEngine();
+    runEngineLoop();
+  }
+
+  function initGameEngine() {
+    // Reset game state variables
+    snake = [{ x: 5, y: 10 }, { x: 4, y: 10 }, { x: 3, y: 10 }];
+    dx = 1;
+    dy = 0;
+    score = 0;
+    baseTickSpeed = 130;
+    velocityMultiplier = 1.0;
+    currentStage = 0;
+    gameOver = false;
+    runWon = false;
+    controlInversionActive = false;
+    selfOverlapActive = false;
+    // Clear particles, food, hazards, etc.
+    particles = [];
+    matrixTextPool = [];
+    foodList = [];
+    hazardList = [];
+    fakeApples = [];
+    powerUps = [];
+    teleportGlitchTimer = 0;
+    specialQuantumAnimTimer = 0;
+
+    // Reset styles
+    document.body.style.backgroundColor = "#060508";
+    document.body.style.filter = "none";
+
+    // Reset canvas styles
+    ctx.strokeStyle = "#fff";
+
+    // Hide overlay
+    overlayScreen.style.display = "none";
+
+    // Reset prompt text
+    promptText.innerText = "WRAP ACTIVE // INITIALIZING SYSTEM PROTOCOLS";
+    promptText.style.color = "#8c829e";
+
+    // Spawn initial food
+    spawnFoodItem();
+  }
+
+  function runEngineLoop() {
+    if (!isPlaying || gameOver || runWon) return;
+    const speed = Math.max(22, baseTickSpeed * velocityMultiplier);
+    gameInterval = setTimeout(() => {
+      directionLock = false;
+      // Process game state
+      processStateUpdates();
+      // Render graphics
+      renderGraphicsPipeline();
+      // Loop again
+      runEngineLoop();
+    }, speed);
+  }
+
+  // --- Your game functions (all included) ---
+
+  function spawnFoodItem() {
+    let validCoords = false;
+    let rx, ry;
+    while (!validCoords) {
+      rx = Math.floor(Math.random() * 20);
+      ry = Math.floor(Math.random() * 20);
+      validCoords = true;
+      // Avoid spawning inside the snake
+      for (let part of snake) {
+        if (part.x === rx && part.y === ry) { validCoords = false; break; }
+      }
+    }
+    foodList.push({ x: rx, y: ry });
+  }
+
+  function spawnFakeAppleItem() {
+    let validCoords = false;
+    let rx, ry;
+    while (!validCoords) {
+      rx = Math.floor(Math.random() * 20);
+      ry = Math.floor(Math.random() * 20);
+      validCoords = true;
+      for (let part of snake) {
+        if (part.x === rx && part.y === ry) { validCoords = false; break; }
+      }
+    }
+    fakeApples.push({ x: rx, y: ry });
+  }
+
+  function spawnHazardItem() {
+    let validCoords = false;
+    let rx, ry;
+    let head = snake[0];
+    while (!validCoords) {
+      rx = Math.floor(Math.random() * 20);
+      ry = Math.floor(Math.random() * 20);
+      validCoords = true;
+      if (Math.abs(rx - head.x) < 3 && Math.abs(ry - head.y) < 3) { validCoords = false; continue; }
+      for (let part of snake) {
+        if (part.x === rx && part.y === ry) { validCoords = false; break; }
+      }
+    }
+    hazardList.push({ x: rx, y: ry });
+  }
+
+  function processStateUpdates() {
+    if (Math.random() < 0.00001) {
+      evaluateFatalEncounter("SPONTANEOUS_KERNEL_DROP", true);
+      return;
+    }
+    let headX = snake[0].x + dx;
+    let headY = snake[0].y + dy;
+
+    // Wrap mechanics
+    if (headX < 0) { headX = 19; triggerTeleportGlitch('v', headY); }
+    if (headX > 19) { headX = 0; triggerTeleportGlitch('v', headY); }
+    if (headY < 0) { headY = 19; triggerTeleportGlitch('h', headX); }
+    if (headY > 19) { headY = 0; triggerTeleportGlitch('h', headX); }
+
+    const newHead = { x: headX, y: headY };
+    snake.unshift(newHead);
+
+    let ateFood = false;
+    for (let i = foodList.length - 1; i >= 0; i--) {
+      if (foodList[i].x === newHead.x && foodList[i].y === newHead.y) {
+        foodList.splice(i, 1);
+        processScoreIncrease();
+        ateFood = true;
+        break;
+      }
+    }
+
+    if (ateFood) {
+      let targetsNeeded = (score >= 20) ? 5 : 1;
+      while (foodList.length < targetsNeeded) spawnFoodItem();
+    } else {
+      if (!(score >= 20 && score % 2 === 0)) snake.pop();
+    }
+
+    // Hazard collision
+    for (let hazard of hazardList) {
+      if (hazard.x === newHead.x && hazard.y === newHead.y) {
+        evaluateFatalEncounter("MALWARE_FIREWALL_IMPACT", false);
+        return;
+      }
+    }
+
+    // Self collision
+    selfOverlapActive = false;
+    for (let i = 1; i < snake.length; i++) {
+      if (snake[i].x === newHead.x && snake[i].y === newHead.y) {
+        if (score >= 5) {
+          selfOverlapActive = true;
+        } else {
+          evaluateFatalEncounter("SELF_COLLISION_FATAL", false);
+          return;
+        }
+      }
+    }
+  }
+
+  function processScoreIncrease() {
+    score++;
+    updateScoreDisplay();
+    if (score >= 20) {
+      hazardList = [];
+    }
+    if ((score >= 15 && score < 20) || (score >=25 && score <40)) {
+      spawnHazardItem();
+    }
+    evaluateCorruptionTimeline();
+  }
+
+  function evaluateFatalEncounter(reasonCode, isSpontaneousGlitch) {
+    // Transition to boss at score 40
+    if (score === 40 && !isBossBattleActive) {
+      // Initialize boss fight
+      isBossBattleActive = true;
+      bossHP = 100;
+      foodList = [];
+      hazardList = [];
+      fakeApples = [];
+      powerUps = [];
+      bossLaserState = { active: false, timer: 0, orientation: 'h', trackIdx: 0, charge: 0 };
+      gridSize = 4.2;
+      // Resize canvas if needed
+      document.querySelector("#gameCanvas").width = 420;
+      document.querySelector("#gameCanvas").height = 420;
+      document.querySelector("#canvas-holder").style.width = "420px";
+      document.querySelector("#canvas-holder").style.height = "420px";
+      // Change UI
+      document.querySelector("#protocol-title").innerText = "❗ DETECTED: OVERL0RD_CORE_EXECUTABLE";
+      document.querySelector("#protocol-title").style.color = "var(--boss-red)";
+      spawnFoodItem();
+      updatePromptLabel();
+      return;
+    }
+    // Victory
+    if (score >= 41) {
+      isBossBattleActive = false;
+      triggerVictorySequence();
+      return;
+    }
+    // Normal crash with chance of revive
+    if (Math.random() < 0.45) {
+      // Activate revive minigame
+      isReviveEventActive = true;
+      spaceMashCounter = 0;
+      reviveBatteryLife = 100;
+      if (isSpontaneousGlitch) {
+        specialQuantumAnimTimer = 20;
+      }
+    } else {
+      triggerSystemCrash(reasonCode);
+    }
+  }
+
+  function processReviveFrictionLoss() {
+    reviveBatteryLife -= 2.5;
+    if (reviveBatteryLife <= 0) {
+      isReviveEventActive = false;
+      triggerSystemCrash("REVIVE_BATTERY_DRAINED");
+    }
+  }
+
+  function executeSuccessfulRevive() {
+    // Reset revive status
+    isReviveEventActive = false;
+    spaceMashCounter = 0;
+    // Generate a safe escape
+    triggerParticleBurst(snake[0].x * 20 + 10, snake[0].y * 20 + 10);
+    for (let i=0; i<3; i++) {
+      const escapeX = (snake[0].x + dx + 20) % 20;
+      const escapeY = (snake[0].y + dy + 20) % 20;
+      snake.unshift({ x: escapeX, y: escapeY });
+      snake.pop();
+    }
+    updatePromptLabel();
+  }
+
+  function triggerTeleportGlitch(axis, trackIdx) {
+    teleportGlitchTimer = 3;
+    teleportGlitchAxis = { type: axis, val: trackIdx };
+  }
+
+  function updatePromptLabel() {
+    if (isReviveEventActive) {
+      promptText.innerText = "🚨 SPAM SPACE BAR NOW TO BYPASS CRASH!!!";
+      promptText.style.color = "#ffcc00";
+    } else if (controlInversionActive) {
+      promptText.innerText = "🚨 CRITICAL: INPUT MATRIX INVERTED";
+      promptText.style.color = "#ff007f";
+    } else if (score >= 20) {
+      promptText.innerText = "⚡ COMPENSATOR RUNNING: 5 TARGETS ACTIVE";
+      promptText.style.color = "#a3ff00";
+    } else if (score >= 15) {
+      promptText.innerText = "⚠️ DETECTED: UNSTABLE RED FIREWALL BLOCKS";
+      promptText.style.color = "#ff3333";
+    } else if (score >= 5) {
+      promptText.innerText = "👻 QUANTUM GHOST MOVEMENTS ACTIVE";
+      promptText.style.color = "#00ffff";
+    } else {
+      promptText.innerText = "WRAP ACTIVE // CORE SECURE";
+      promptText.style.color = "#8c829e";
+    }
+  }
+
+  function evaluateCorruptionTimeline() {
+    if (isInfiniteMode) return;
+    // Transition to boss at score 40
+    if (score === 40 && !isBossBattleActive) {
+      // Initialize boss fight
+      isBossBattleActive = true;
+      bossHP = 100;
+      foodList = [];
+      hazardList = [];
+      fakeApples = [];
+      powerUps = [];
+      bossLaserState = { active: false, timer: 0, orientation: 'h', trackIdx: 0, charge: 0 };
+      gridSize = 4.2;
+      document.querySelector("#gameCanvas").width = 420;
+      document.querySelector("#gameCanvas").height = 420;
+      document.querySelector("#canvas-holder").style.width = "420px";
+      document.querySelector("#canvas-holder").style.height = "420px";
+      document.querySelector("#protocol-title").innerText = "❗ DETECTED: OVERL0RD_CORE_EXECUTABLE";
+      document.querySelector("#protocol-title").style.color = "var(--boss-red)";
+      spawnFoodItem();
+      updatePromptLabel();
+      return;
+    }
+    // Victory
+    if (score >= 41) {
+      isBossBattleActive = false;
+      triggerVictorySequence();
+      return;
+    }
+    // Continue normal timeline
+    let dynamicStage = Math.floor(score / 5);
+    updatePromptLabel();
+    if (dynamicStage === currentStage) return;
+    currentStage = dynamicStage;
+    switch (currentStage) {
+      case 1:
+        baseTickSpeed = 85;
+        document.body.style.backgroundColor = "#08060f";
+        document.querySelector("#gameCanvas").style.border = "4px solid var(--neon-pink)";
+        document.querySelector("#gameCanvas").style.boxShadow = "0 0 15px var(--neon-pink)";
+        document.querySelector("#protocol-title").innerText = "STAGE 1: GHOST PROTOCOL INTRODUCED";
+        document.querySelector("#protocol-title").style.color = "var(--neon-glow)";
+        break;
+      case 2:
+        baseTickSpeed = 70;
+        document.querySelector("#protocol-title").innerText = "S̶T̶A̶G̶E̶ ̶2̶: BUFFER REBUILD";
+        document.querySelector("#protocol-title").style.color = "#a3ff00";
+        document.querySelector("#hud-bar").className = "hud glitch-text-1";
+        break;
+      case 3:
+        baseTickSpeed = 65;
+        document.querySelector("#protocol-title").innerText = "⚠️ STAGE 3: MALWARE ATTACK";
+        document.querySelector("#game-wrapper").className = "light-shake";
+        break;
+      case 4:
+        baseTickSpeed = 50;
+        document.querySelector("#protocol-title").innerText = "🚨 STAGE 4: RIFT COMPENSATOR ENGAGED";
+        document.querySelector("#protocol-title").style.color = "#00ffff";
+        document.querySelector("#game-wrapper").className = "heavy-shake";
+        gridSize = 6;
+        // Resize grid for stage 4 if needed
+        document.querySelector("#gameCanvas").width = 600;
+        document.querySelector("#gameCanvas").height = 600;
+        document.querySelector("#canvas-holder").style.width = "600px";
+        document.querySelector("#canvas-holder").style.height = "600px";
+        // Recompute snake parts
+        snake = snake.map(part => ({x: Math.min(Math.max(part.x * 4, 10), 85), y: Math.min(Math.max(part.y * 4, 10), 85)}));
+        // Spawn food
+        foodList = [];
+        for (let i=0; i<5; i++) spawnFoodItem();
+        hazardList = [];
+        fakeApples = [];
+        break;
+      case 5:
+        baseTickSpeed = 45;
+        document.querySelector("#protocol-title").innerText = "Øv̶e̶r̶f̶l̶o̶w̶: MEMORY_LEAK_INJECT";
+        document.body.style.filter = "hue-rotate(45deg)";
+        gridSize = 6;
+        document.querySelector("#gameCanvas").width = 600;
+        document.querySelector("#gameCanvas").height = 600;
+        document.querySelector("#canvas-holder").style.width = "600px";
+        document.querySelector("#canvas-holder").style.height = "600px";
+        break;
+    }
+  }
+
+  function triggerSystemCrash(reasonCode) {
+    gameOver = true;
+    if (gameInterval) clearTimeout(gameInterval);
+    // Show crash message
+    let alertMsg = `<span style="color:#ff0055;">SNAKE_CORE_TERMINATED</span><br>
+    <span style="font-size:12px; color:#8c829e;">CRASH_REASON: ${reasonCode}</span><br>
+    <span style="font-size:13px; color:#00ffff;">STAGE: ${currentStage} // SCORE: ${score}</span><br>
+    <br><button onclick="startNewGame()">Restart</button>`;
+    displayOverlayNotification(alertMsg);
+    // Save high score if needed
+    if (score > highScore) {
+      highScore = score;
+      localStorage.setItem("corrupt_snake_hi", highScore);
+      updateScoreDisplay();
+    }
+  }
+
+  function triggerVictorySequence() {
+    // End game, show victory message
+    runWon = true;
+    if (gameInterval) clearTimeout(gameInterval);
+    let winMsg = `<span style="color:#00ffcc;">SYSTEM RESTORED</span><br>
+    <span style="font-size:16px;">🥇 REBOOT SUCCESSFUL // CORE STABILIZED</span><br>
+    <br><button onclick="returnToMainMenu()">Exit</button>`;
+    displayOverlayNotification(winMsg);
+    // Save high score if needed
+    if (score > highScore) {
+      highScore = score;
+      localStorage.setItem("corrupt_snake_hi", highScore);
+      updateScoreDisplay();
+    }
+  }
+
+  function displayOverlayNotification(htmlContent) {
+    overlayScreen.innerHTML = htmlContent;
+    overlayScreen.style.display = "block";
+  }
+
+  function updateScoreDisplay() {
+    scoreVal.innerText = String(score).padStart(6, '0');
+    hiVal.innerText = String(highScore).padStart(6, '0');
+  }
+
+  function returnToMainMenu() {
+    overlayScreen.style.display = "none";
+    menuUi.style.display = "flex";
+    // Reset states
+    gameOver = false;
+    runWon = false;
+    isPlaying = false;
+  }
+
+</script>
+</body>
+</html>
