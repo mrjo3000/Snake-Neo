@@ -1,0 +1,69 @@
+- **Core Gameplay Mechanics**
+  - Classic snake movement with continuous wrap-around edges
+  - Snake grows upon eating food items
+  - Score increases with each food consumed
+  - Self-collision detection with varying consequences based on score
+  - Hazard collision detection leading to game over
+  - Dynamic difficulty scaling and stage progression
+
+- **Stage Progression and Visual Themes**
+  - Stage 0: Basic snake with minimal effects
+  - Stage 1: Introduction of neon glow and glitch effects
+  - Stage 2: Visual static lines simulating buffer rebuild
+  - Stage 3: Disorienting shake effects indicating malware attack
+  - Stage 4: RIFT engagement with grid shrinking and view distortion
+  - Stage 5: Memory leak effects with hue rotations and color shifts
+  - Stage 6: Matrix code streams and disorienting overlays
+  - Stage 7: Boss fight with overlord core, HP bar, and attack patterns
+
+- **Boss Fight Mechanics (Stage 7)**
+  - Boss with HP bar, vulnerable to snake collisions
+  - Boss attack patterns including laser sweeps and projectile rings
+  - Core shield system and damage thresholds
+  - Collectible apples to damage boss
+  - Explosive particle effects on hits and collisions
+  - Victory sequence upon boss defeat
+
+- **Visual and Audio Effects**
+  - Neon glow and glitch visual overlays
+  - Shake and vibration effects for disorientation
+  - Falling matrix code streams
+  - Glitch line intersections and teleport effects
+  - Particle bursts and explosion effects
+  - Dynamic background color and hue-shift effects per stage
+  - Overlay notifications for crash, victory, or warnings
+
+- **Special Features and Mini-Games**
+  - Revive system with spacebar mash mini-game
+  - Cheat code detection:
+    - Entering "12232" increases score instantly
+    - Entering "8909" toggles botplay (autonomous control)
+  - Hidden menu activation through arrow key sequences (e.g., Up Up Down Down Left Right Left Right)
+  - Infinite mode unlocked after defeating the boss or reaching max score
+
+- **Controls & Inputs**
+  - Arrow keys / WASD for movement
+  - Spacebar for revive mash mini-game
+  - Menu buttons: Start run, Reset high score
+  - Cheat code input buffer detection
+
+- **User Interface (UI) Elements**
+  - Score and high score display with animated neon style
+  - Stage indicator and game title
+  - Overlay menu with neon animated text and buttons
+  - Notification overlays for crashes, victory, or alerts
+  - Visual cues for cheat activation and special modes
+  - Dynamic prompts indicating current game state and events
+
+- **Modes and Variants**
+  - Normal staged progression with increasing difficulty
+  - Boss fight mode at max score threshold
+  - Endless infinite mode with accelerated grid and no score cap
+  - Botplay mode for automated snake control
+  - Revive mini-game with health bar and rapid input requirement
+
+- **Progression & Endgame**
+  - Stage transitions triggered by score thresholds
+  - Final victory sequence with options to restart or push beyond limits
+  - Persistent high score storage
+  - Unlocks and secret codes for hidden features
